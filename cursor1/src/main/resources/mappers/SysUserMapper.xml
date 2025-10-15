@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.deptsystem.mapper.SysUserMapper">
+
+    <resultMap id="UserListItemMap" type="com.example.deptsystem.dto.UserListItemVO">
+        <result column="user_id" property="userId" />
+        <result column="username" property="username" />
+        <result column="real_name" property="realName" />
+        <result column="phone" property="phone" />
+        <result column="role_name" property="roleName" />
+        <result column="is_active" property="isActive" />
+        <result column="created_at" property="createTime" />
+    </resultMap>
+
+    <select id="selectByConditions" resultMap="UserListItemMap">
+        SELECT u.user_id, u.username, u.real_name, u.phone, r.role_name, u.is_active,
+               DATE_FORMAT(u.created_at, '%Y-%m-%dT%H:%i:%s') AS created_at
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.role_id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="roleId != null">
+                AND u.role_id = #{roleId}
+            </if>
+            <if test="isActive != null">
+                AND u.is_active = #{isActive}
+            </if>
+        </where>
+        ORDER BY u.user_id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.deptsystem.domain.SysUser" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO sys_user (username, password_hash, real_name, phone, role_id, is_active)
+        VALUES (#{username}, #{passwordHash}, #{realName}, #{phone}, #{roleId}, #{isActive})
+    </insert>
+
+    <update id="updateSelective" parameterType="com.example.deptsystem.domain.SysUser">
+        UPDATE sys_user
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="isActive != null">is_active = #{isActive},</if>
+            <if test="passwordHash != null">password_hash = #{passwordHash},</if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE user_id = #{id}
+    </delete>
+
+    <select id="findByUsername" parameterType="string" resultType="com.example.deptsystem.domain.SysUser">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="findById" parameterType="int" resultType="com.example.deptsystem.domain.SysUser">
+        SELECT * FROM sys_user WHERE user_id = #{id}
+    </select>
+
+</mapper>

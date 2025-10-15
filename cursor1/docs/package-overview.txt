@@ -1,0 +1,40 @@
+项目包结构与作用说明（请按需持续更新）
+
+- com.example.deptsystem
+  说明：应用主包，包含启动类，作为组件扫描根包。
+
+- com.example.deptsystem.config
+  说明：框架与第三方组件配置（如 MyBatis、分页拦截器、全局扫描等）。
+
+- com.example.deptsystem.controller
+  说明：对外 REST 接口层，定义请求路由、参数接收与响应封装，不包含业务逻辑。
+
+- com.example.deptsystem.domain
+  说明：领域实体（与数据库表结构对应的模型），用于持久化读写。
+
+- com.example.deptsystem.dto
+  说明：数据传输对象与视图对象（请求体、响应体、分页结构等），隔离接口层与领域模型。
+
+- com.example.deptsystem.exception
+  说明：全局异常处理与错误返回格式统一。
+
+- com.example.deptsystem.mapper
+  说明：MyBatis Mapper 接口层（配合 resources/mappers 下的 XML），负责数据访问。
+
+- com.example.deptsystem.service
+  说明：业务服务接口层，定义业务能力的对外承诺。
+
+- com.example.deptsystem.service.impl
+  说明：业务服务实现层，编排持久化访问与业务规则（如密码加密、参数校验等）。
+
+- resources/mappers
+  说明：MyBatis XML 映射文件目录（SQL、ResultMap、条件拼装等）。
+
+- resources/application.yml
+  说明：应用配置文件（端口、数据源、MyBatis、日志级别、分页参数等）。
+
+维护约定：
+1) 新增包或重要模块时，请在本文件追加对应条目与简要说明；
+2) 包内代码应只承担单一职责，避免跨层调用造成耦合；
+3) Controller 不直接操作 Mapper，所有数据访问应通过 Service 完成；
+4) DTO 与 Domain 分离，避免直接将数据库模型透出到接口。
