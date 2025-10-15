@@ -1,0 +1,316 @@
+{
+  "apifoxProject": {
+    "name": "数据字典管理系统",
+    "description": "数据字典管理API接口测试集合"
+  },
+  "environments": [
+    {
+      "name": "开发环境",
+      "variables": [
+        {
+          "key": "baseUrl",
+          "value": "http://localhost:8080"
+        }
+      ]
+    },
+    {
+      "name": "测试环境",
+      "variables": [
+        {
+          "key": "baseUrl",
+          "value": "http://test-server:8080"
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "name": "查询字典列表（分页）",
+      "method": "GET",
+      "path": "/system/dicts",
+      "description": "支持分页和多条件查询的字典列表接口",
+      "parameters": {
+        "query": [
+          {
+            "name": "dictType",
+            "type": "string",
+            "required": false,
+            "description": "字典类型",
+            "example": "tree_species"
+          },
+          {
+            "name": "dictCode",
+            "type": "string",
+            "required": false,
+            "description": "字典编码（模糊查询）",
+            "example": "pine"
+          },
+          {
+            "name": "dictValue",
+            "type": "string",
+            "required": false,
+            "description": "字典值（模糊查询）",
+            "example": "松树"
+          },
+          {
+            "name": "page",
+            "type": "integer",
+            "required": false,
+            "description": "页码",
+            "example": "1",
+            "default": "1"
+          },
+          {
+            "name": "size",
+            "type": "integer",
+            "required": false,
+            "description": "每页大小",
+            "example": "10",
+            "default": "10"
+          }
+        ]
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": {
+            "total": 5,
+            "list": [
+              {
+                "dictId": 1,
+                "dictType": "tree_species",
+                "dictCode": "pine",
+                "dictValue": "松树",
+                "sortOrder": 1,
+                "createdAt": "2024-01-15 10:30:00"
+              }
+            ],
+            "page": 1,
+            "size": 10,
+            "pages": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "根据ID查询字典详情",
+      "method": "GET",
+      "path": "/system/dicts/{id}",
+      "description": "根据字典ID查询详细信息",
+      "parameters": {
+        "path": [
+          {
+            "name": "id",
+            "type": "integer",
+            "required": true,
+            "description": "字典ID",
+            "example": "1"
+          }
+        ]
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": {
+            "dictId": 1,
+            "dictType": "tree_species",
+            "dictCode": "pine",
+            "dictValue": "松树",
+            "sortOrder": 1,
+            "createdAt": "2024-01-15 10:30:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "新增字典",
+      "method": "POST",
+      "path": "/system/dicts",
+      "description": "创建新的字典项",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "example": {
+          "dictType": "tree_species",
+          "dictCode": "oak",
+          "dictValue": "橡树",
+          "sortOrder": 2
+        }
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": 2
+        }
+      },
+      "afterScript": "var jsonData = pm.response.json();\nif (jsonData.code === 1 && jsonData.data) {\n    pm.environment.set('newDictId', jsonData.data);\n    console.log('保存新增字典ID: ' + jsonData.data);\n}"
+    },
+    {
+      "name": "修改字典",
+      "method": "PUT",
+      "path": "/system/dicts",
+      "description": "更新字典信息",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "example": {
+          "dictId": 1,
+          "dictType": "tree_species",
+          "dictCode": "pine",
+          "dictValue": "松树(更新)",
+          "sortOrder": 1
+        }
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": true
+        }
+      }
+    },
+    {
+      "name": "删除字典",
+      "method": "DELETE",
+      "path": "/system/dicts/{id}",
+      "description": "根据ID删除字典",
+      "parameters": {
+        "path": [
+          {
+            "name": "id",
+            "type": "integer",
+            "required": true,
+            "description": "字典ID",
+            "example": "1"
+          }
+        ]
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": true
+        }
+      }
+    },
+    {
+      "name": "根据类型查询字典列表",
+      "method": "GET",
+      "path": "/system/dicts/type/{dictType}",
+      "description": "查询指定类型的所有字典项",
+      "parameters": {
+        "path": [
+          {
+            "name": "dictType",
+            "type": "string",
+            "required": true,
+            "description": "字典类型",
+            "example": "tree_species"
+          }
+        ]
+      },
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": [
+            {
+              "dictId": 1,
+              "dictType": "tree_species",
+              "dictCode": "pine",
+              "dictValue": "松树",
+              "sortOrder": 1
+            },
+            {
+              "dictId": 2,
+              "dictType": "tree_species",
+              "dictCode": "oak",
+              "dictValue": "橡树",
+              "sortOrder": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "获取所有字典类型",
+      "method": "GET",
+      "path": "/system/dicts/types",
+      "description": "获取系统中所有的字典类型列表",
+      "response": {
+        "example": {
+          "code": 1,
+          "msg": "success",
+          "data": [
+            "tree_species",
+            "pest_type",
+            "issue_type",
+            "tree_status"
+          ]
+        }
+      }
+    }
+  ],
+  "testCases": [
+    {
+      "name": "完整CRUD测试流程",
+      "steps": [
+        {
+          "api": "新增字典",
+          "description": "创建测试字典",
+          "body": {
+            "dictType": "test_type",
+            "dictCode": "test_001",
+            "dictValue": "测试字典1",
+            "sortOrder": 1
+          }
+        },
+        {
+          "api": "根据ID查询字典详情",
+          "description": "查询新增的字典",
+          "params": {
+            "id": "{{newDictId}}"
+          }
+        },
+        {
+          "api": "修改字典",
+          "description": "修改字典信息",
+          "body": {
+            "dictId": "{{newDictId}}",
+            "dictType": "test_type",
+            "dictCode": "test_001",
+            "dictValue": "测试字典1（已修改）",
+            "sortOrder": 2
+          }
+        },
+        {
+          "api": "根据ID查询字典详情",
+          "description": "验证修改结果",
+          "params": {
+            "id": "{{newDictId}}"
+          }
+        },
+        {
+          "api": "删除字典",
+          "description": "删除测试字典",
+          "params": {
+            "id": "{{newDictId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
